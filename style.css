@@ -296,39 +296,31 @@ body.repo-scroll-locked{
   .repo-footer{font-size:10px;padding-top:8px;flex-wrap:wrap}
 }
 /* Code block copy button */
-.repo-code-block{
-  position:relative;
-  margin:12px 0;
+.repo-copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+
+  background: transparent;
+  border: 1px solid #fff;
+  color: #fff;
+
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: inherit;
+  padding: 4px 8px;
+
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
-.repo-code-block pre{
-  margin:0;
-  padding-top:42px;
+.repo-copy-btn:hover {
+  background: #fff;
+  color: #000;
 }
 
-.repo-copy-btn{
-  position:absolute;
-  top:7px;
-  right:7px;
-  z-index:2;
-  padding:4px 9px;
-  min-height:26px;
-  border:1px solid #555;
-  background:#111;
-  color:#ccc;
-  font:10px/1.4 var(--mono);
-  letter-spacing:.06em;
-  cursor:pointer;
-  transition:background .18s,color .18s,border-color .18s;
-}
-
-.repo-copy-btn:hover{
-  background:#fff;
-  color:#000;
-  border-color:#fff;
-}
-
-.repo-copy-btn.copied{
-  color:#fff;
-  border-color:#fff;
+.repo-copy-btn.copied {
+  background: #fff;
+  color: #000;
 }
