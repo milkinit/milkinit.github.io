@@ -1,7 +1,7 @@
 (()=>{
   'use strict';
   const $=(sel,root=document)=>root.querySelector(sel), $$=(sel,root=document)=>[...root.querySelectorAll(sel)];
-  
+
   const html=document.documentElement;const menu=$('#menu'),search=$('#project-search'),status=$('#search-status'),clear=$('#clear-search'),empty=$('#empty-state');
   const projectEls=$$('[data-project]'),chapters=$$('.archive-section');
   const searchRecords=new Map(chapters.map(sec=>[sec,$$('[data-project]',sec).map(project=>({project,key:(project.textContent+' '+$('.archive-title',sec).textContent).toLowerCase()}))]));
@@ -25,7 +25,7 @@
     controls[(i+dir+controls.length)%controls.length].focus();
   });
   document.addEventListener('keydown',e=>{const focused=e.target;const typing=focused instanceof HTMLElement&&(focused.matches('input,textarea,select')||focused.isContentEditable);if(e.key==='/'&&!typing&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();search.focus()}if(e.key==='Escape'){menu.open=false;if(document.activeElement===search){if(search.value){search.value='';filter()}search.blur()}}});
-  
+
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const atlas=new Image();atlas.src='assets/void-frames.webp';const poster=new Image();poster.src='assets/void-poster.png';
   const portalCanvases=$$('.void-canvas');const ports=portalCanvases.map((el,index)=>({el,ctx:el.getContext('2d'),phase:index?7.4:0,visible:true}));
@@ -37,7 +37,7 @@
     const dim=Math.min(w,h)*.985;const cx=w*.52+mouseX*8,cy=h*.50+mouseY*6;
     const scale=1+impulse*.018;c.save();c.translate(cx,cy);c.scale(scale,scale);c.translate(-dim/2,-dim/2);
     if(image){const draw=(n,alpha)=>{c.globalAlpha=alpha;c.drawImage(image,(n%cols)*frameSize,Math.floor(n/cols)*frameSize,frameSize,frameSize,0,0,dim,dim)};draw(i,1);draw(j,t*t*(3-2*t)*.88)}else{c.drawImage(still,0,0,dim,dim)}c.restore();c.globalAlpha=1;}
-    
+
     window.addEventListener('scroll',()=>{const now=window.scrollY,delta=now-scrollY;scrollY=now;if(delta>0){impulse=Math.min(1,impulse+Math.min(.12,delta/1800))}else{impulse*=.85}},{passive:true});
     window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mouseTX=e.clientX/innerWidth-.5;mouseTY=e.clientY/innerHeight-.5},{passive:true});
     if('IntersectionObserver' in window){const obs=new IntersectionObserver(entries=>entries.forEach(e=>{const p=ports.find(p=>p.el===e.target);if(p)p.visible=e.isIntersecting;wakeScenes()}),{rootMargin:'200px'});ports.forEach(p=>obs.observe(p.el))}
@@ -59,7 +59,7 @@
       for(const p of ports){if(!reduced)p.phase=(p.phase+dt*speed)%frameCount;if(drawDue&&p.visible)drawVoid(p);}
       if(sceneNeeded())sceneRaf=requestAnimationFrame(tick);
     }
-    
+
     const readmeDialog=$('#readme-dialog'),readmeTitle=$('#readme-title'),readmeClose=$('#readme-close');
     const repoBack=$('#repo-back'),repoBreadcrumbs=$('#repo-breadcrumbs'),repoCount=$('#repo-count');
     const repoDirectory=$('#repo-directory'),repoPreviewName=$('#repo-preview-name'),repoPreviewKind=$('#repo-preview-kind');
@@ -78,7 +78,7 @@
         document.body.insertBefore(pageParticlesLayer,document.body.firstChild);
       }
     }
-    
+
     const TEXT_EXT=/\.(?:md|markdown|mdown|mdx|rst|txt|text|json|jsonc|yaml|yml|xml|toml|ini|conf|cfg|config|env|py|rb|js|mjs|cjs|ts|tsx|jsx|css|scss|html?|sh|bash|zsh|fish|c|h|cc|cpp|hpp|go|rs|java|kt|swift|cs|php|sql|lua|pl|asm|s|ps1|bat|cmd|yara|yar|rules|log|csv|tsv|diff|patch|gradle|properties|service|desktop|dockerfile|gitignore|gitattributes|editorconfig)$/i;
     const IMAGE_EXT=/\.(?:png|jpe?g|gif|webp|bmp|avif|svg)$/i;
     const MARKDOWN_EXT=/\.(?:md|markdown|mdown|mdx)$/i;
@@ -87,7 +87,7 @@
     const humanPath=parts=>parts.filter(Boolean).join('/');
     const pathParts=path=>path.split('/').filter(Boolean);
     const encodePath=path=>pathParts(path).map(encodeURIComponent).join('/');
-    
+
     function parseRepoLink(link){
       try{
         const url=new URL(link.href);
@@ -294,6 +294,49 @@
         if(link)link.replaceWith(note);else img.replaceWith(note);
       },{once:true});
     }
+
+    /* GitHub preview: add a copy button to every code block */
+    function addRepoCopyButtons(){
+      repoPreviewContent.querySelectorAll('pre').forEach(pre=>{
+        if(pre.parentElement?.classList.contains('repo-code-block'))return;
+
+        const wrapper=document.createElement('div');
+        wrapper.className='repo-code-block';
+        pre.parentNode.insertBefore(wrapper,pre);
+        wrapper.appendChild(pre);
+
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='repo-copy-btn';
+        button.textContent='COPY';
+        button.setAttribute('aria-label','Copy code');
+
+        button.addEventListener('click',async()=>{
+          const code=pre.querySelector('code')||pre;
+          try{
+            await navigator.clipboard.writeText(code.textContent);
+            button.textContent='COPIED';
+            button.classList.add('copied');
+            button.setAttribute('aria-label','Code copied');
+            setTimeout(()=>{
+              button.textContent='COPY';
+              button.classList.remove('copied');
+              button.setAttribute('aria-label','Copy code');
+            },1500);
+          }catch(error){
+            button.textContent='FAILED';
+            button.setAttribute('aria-label','Copy failed');
+            setTimeout(()=>{
+              button.textContent='COPY';
+              button.setAttribute('aria-label','Copy code');
+            },1500);
+          }
+        });
+
+        wrapper.appendChild(button);
+      });
+    }
+
     function renderRepoMarkdown(markdown,item){
       if(!window.marked||!window.DOMPurify){
         repoPreviewContent.textContent=markdown;return;
@@ -340,18 +383,18 @@
       const words={
         python:'and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case',
         c:'auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while _Bool _Complex _Imaginary',
-        cpp:'alignas alignof asm auto bool break case catch char class const constexpr const_cast continue decltype default delete do double dynamic_cast else enum explicit export extern false final float for friend goto if inline int long mutable namespace new noexcept nullptr operator private protected public register reinterpret_cast return short signed sizeof static static_assert static_cast struct switch template this thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t while',
+        cpp:'alignas alignof asm auto bool break case catch char class const constexpr const_cast continue decltype default delete do double dynamic_cast else enum explicit export extern false final float for friend goto if inline int long mutable namespace new noexcept nullptr operator private protected public register reinterpret_cast return short signed sizeof static_assert static_cast struct switch template this thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t while',
         javascript:'async await break case catch class const continue debugger default delete do else export extends false finally for from function get if import in instanceof let new null of return set static super switch this throw true try typeof undefined var void while with yield',
         typescript:'abstract any as asserts async await bigint boolean break case catch class const constructor continue declare default delete do else enum export extends false finally for from function get if implements import in infer instanceof interface is keyof let module namespace never new null number object of package private protected public readonly require return set static string super switch symbol this throw true try type typeof undefined unique unknown var void while with yield',
-        java:'abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null',
-        csharp:'abstract as async await base bool break byte case catch char checked class const continue decimal default delegate do double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref return sbyte sealed short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using var virtual void volatile while',
+        java:'abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for if implements import instanceof int interface long native new package private public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null',
+        csharp:'abstract as async await base bool break byte case catch char checked class const decimal default delegate do double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref return sbyte sealed short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using var virtual void volatile while',
         go:'break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var',
         rust:'as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while',
         ruby:'alias and begin break case class def defined do else elsif end ensure false for if in module next nil not or redo rescue retry return self super then true undef unless until when while yield',
         php:'abstract and array as break callable case catch class clone const continue declare default do else elseif empty endfor endforeach endif endswitch endwhile eval exit extends final finally fn for foreach function global goto if implements include include_once instanceof insteadof interface isset list namespace new or print private protected public require require_once return static switch throw trait try unset use var while xor yield true false null',
         swift:'as associatedtype async await break case catch class continue default defer deinit do else enum extension fallthrough false fileprivate for func guard if import in init inout internal is let nil open operator private protocol public repeat rethrows return self Self static struct subscript super switch throw throws true try typealias var where while',
         kotlin:'as break class continue do else false for fun if in interface is null object package return super this throw true try typealias typeof val var when while suspend data sealed open override private public internal protected',
-        scala:'abstract case catch class def do else extends false final finally for forSome if implicit import lazy match new null object override package private protected return sealed super this throw trait try true val var while with yield',
+        scala:'abstract case catch class def do else extends false final finally for forSome if implicit import lazy match new null object override package private protected return sealed super this throw trait try val var while with yield',
         sql:'add all alter and any as asc begin between by case cast check column commit constraint create cross current_date current_time database default delete desc distinct drop else end except exists fetch foreign from full grant group having in index inner insert intersect into is join key left like limit not null offset on or order outer primary procedure references right rollback row select set table then to top transaction trigger union unique update values view when where',
         shell:'alias bg bind break builtin caller case cd command compgen complete continue coproc declare dirs disown do done echo elif else enable esac eval exec exit export false fc fg fi for function getopts hash help history if in jobs kill let local logout mapfile popd printf pushd pwd read readarray readonly return select set shift shopt source suspend test then time times trap true type typeset ulimit umask unalias unset until wait while',
         powershell:'begin break catch class continue data define do dynamicparam else elseif end exit filter finally for foreach from function if in param process return switch throw trap try until using var while workflow',
@@ -374,16 +417,16 @@
           else if(builtin.has(t))cls='builtin';
           else if(/^[A-Z_][A-Z0-9_]*$/.test(t))cls='constant';
           else if(/^[A-Za-z_$][\w$]*$/.test(t)&&/^\s*\(/.test(source.slice(re.lastIndex)))cls='function';
-                  else if(/^(?:===|!==|==|!=|<=|>=|=>|->|\+\+|--|&&|\|\||\?\?|\?\.|\*\*|<<|>>|[+\-*\/%=<>!&|^~?@])$/.test(t))cls='operator';
-                  out+=cls?`<span class="repo-tok-${cls}">${esc(t)}</span>`:esc(t);last=re.lastIndex;
+          else if(/^(?:===|!==|==|!=|<=|>=|=>|->|\+\+|--|&&|\|\||\?\?|\?\.|\*\*|<<|>>|[+\-*\/%=<>!&|^~?@])$/.test(t))cls='operator';
+        out+=cls?`<span class="repo-tok-${cls}">${esc(t)}</span>`:esc(t);last=re.lastIndex;
       }
       return out+esc(source.slice(last));
     }
     function escapeRepoHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-    
+
     async function openRepoFile(item){
       if(!repoCurrent||item.type==='dir')return;
-                  const ticket=++repoNav;
+      const ticket=++repoNav;
       repoFile=item.path;
       repoSource.href=item.html_url||buildRepoUrl(repoCurrent,item.path,'blob');
       renderRepoCrumbs();drawRepoList();
@@ -402,22 +445,22 @@
             img.src=imageUrl;decorateImage(img);repoPreviewContent.append(img);
             setRepoStatus(`${repoCurrent.repo} / ${item.path} / image`);
           }else setRepoPreview(item.name,'IMAGE','Preview unavailable. Open this image on GitHub.');
-                  return;
+          return;
         }
         if(!TEXT_EXT.test(item.name)&&!DOC_NAMES.test(item.name)){
           setRepoPreview(item.name,'FILE',`This ${sizeLabel(item.size||0)} file does not have a text preview. Use Open on GitHub to view or download it.`);return;
         }
         const content=await downloadRepoFile(item);
         if(ticket!==repoNav||!readmeDialog.open)return;
-                  if(content.length>180000){
-                    setRepoPreview(item.name,'LARGE FILE',`This file is too large for a smooth in-page preview (${sizeLabel(content.length)}). Open it on GitHub to view the full contents.`);
-                    setRepoStatus(`${repoCurrent.repo} / ${item.path} / preview skipped`);
-                    return;
-                  }
-                  if(content.includes('\0')){
-                    setRepoPreview(item.name,'BINARY','This file is binary and cannot be shown as text. Open it on GitHub.');return;
-                  }
-                  repoPreviewContent.replaceChildren();
+        if(content.length>180000){
+          setRepoPreview(item.name,'LARGE FILE',`This file is too large for a smooth in-page preview (${sizeLabel(content.length)}). Open it on GitHub to view the full contents.`);
+          setRepoStatus(`${repoCurrent.repo} / ${item.path} / preview skipped`);
+          return;
+        }
+        if(content.includes('\0')){
+          setRepoPreview(item.name,'BINARY','This file is binary and cannot be shown as text. Open it on GitHub.');return;
+        }
+        repoPreviewContent.replaceChildren();
         if(MARKDOWN_EXT.test(item.name)){
           repoPreviewKind.textContent='MARKDOWN';renderRepoMarkdown(content,item);
         }else{
@@ -428,11 +471,12 @@
           code.innerHTML=highlightRepoSource(content,item.name,language);
           pre.append(code);repoPreviewContent.append(pre);
         }
+        addRepoCopyButtons();
         setRepoStatus(`${repoCurrent.repo} / ${item.path} / ${sizeLabel(item.size||content.length)}`);
         repoPreviewScroll.scrollTop=0;
       }catch(error){
         if(ticket!==repoNav||!readmeDialog.open)return;
-                  showRepoError(error,item.name);
+        showRepoError(error,item.name);
       }
     }
     async function openRepoLocation(path){
@@ -440,24 +484,24 @@
       const known=repoRows.find(row=>row.path===path);
       if(known){
         if(known.type==='dir')await browseRepoFolder(path);
-                  else await openRepoFile(known);
-                  return;
+        else await openRepoFile(known);
+        return;
       }
       try{
         const value=await repoContents(repoCurrent,path);
         if(!readmeDialog.open)return;
-                  if(Array.isArray(value))await browseRepoFolder(path);
-                  else if(value&&value.type==='file'){
-                    if(repoPath!==parent){await browseRepoFolder(parent,{preferredFile:path,autoReadme:false})}
-                    else await openRepoFile(value);
-                  }
+        if(Array.isArray(value))await browseRepoFolder(path);
+        else if(value&&value.type==='file'){
+          if(repoPath!==parent){await browseRepoFolder(parent,{preferredFile:path,autoReadme:false})}
+          else await openRepoFile(value);
+        }
       }catch(error){showRepoError(error,'Linked path unavailable')}
     }
-    
+
     let repoLockedScrollY=0;
     function lockRepoBackgroundScroll(){
       if(document.body.classList.contains('repo-scroll-locked'))return;
-                  repoLockedScrollY=window.scrollY;
+      repoLockedScrollY=window.scrollY;
       const scrollbar=Math.max(0,window.innerWidth-document.documentElement.clientWidth);
       document.body.style.setProperty('--repo-lock-top',`-${repoLockedScrollY}px`);
       document.body.style.setProperty('--repo-lock-scrollbar',`${scrollbar}px`);
@@ -466,16 +510,16 @@
     }
     function unlockRepoBackgroundScroll(){
       if(!document.body.classList.contains('repo-scroll-locked'))return;
-                  document.body.classList.remove('repo-scroll-locked');
+      document.body.classList.remove('repo-scroll-locked');
       document.documentElement.classList.remove('repo-scroll-locked');
       document.body.style.removeProperty('--repo-lock-top');
       document.body.style.removeProperty('--repo-lock-scrollbar');
       window.scrollTo({left:0,top:repoLockedScrollY,behavior:'instant'});
     }
-    
+
     function closeRepoBrowser(){
       if(!readmeDialog.open)return;
-                  readmeDialog.classList.remove('is-entering');
+      readmeDialog.classList.remove('is-entering');
       readmeDialog.classList.remove('is-visible');
       clearTimeout(closeTimer);
       closeTimer=setTimeout(()=>{if(readmeDialog.open&&!readmeDialog.classList.contains('is-visible'))readmeDialog.close()},
@@ -483,7 +527,7 @@
     }
     function openRepoBrowser(loc,trigger,title){
       if(!loc)return;
-                  clearTimeout(closeTimer);
+      clearTimeout(closeTimer);
       ++repoNav;repoCurrent=loc;repoTrigger=trigger;repoPath='';repoFile='';repoRows=[];
       readmeTitle.textContent=title;
       if(!readmeDialog.open){
@@ -501,11 +545,11 @@
     for(const project of $$('.project[data-project]')){
       const link=project.querySelector('.project-copy h3 a[href]');
       if(!link||!parseRepoLink(link))continue;
-                  link.setAttribute('aria-haspopup','dialog');link.setAttribute('aria-controls','readme-dialog');
+      link.setAttribute('aria-haspopup','dialog');link.setAttribute('aria-controls','readme-dialog');
       let warmed=false;
       const warmRepo=()=>{
         if(warmed)return;warmed=true;
-                  const loc=parseRepoLink(link);
+        const loc=parseRepoLink(link);
         if(loc)repoContents(loc,loc.folder).catch(()=>{});
       };
       link.addEventListener('pointerenter',warmRepo,{once:true,passive:true});
@@ -520,7 +564,7 @@
     readmeDialog.addEventListener('click',event=>{if(event.target===readmeDialog||event.target?.classList?.contains('readme-window'))closeRepoBrowser()});
     readmeDialog.addEventListener('cancel',event=>{event.preventDefault();closeRepoBrowser()});
     readmeDialog.addEventListener('close',()=>{unlockRepoBackgroundScroll();++repoNav;repoCurrent=null;stopReadmeCosmos();readmeDialog.classList.remove('is-entering','is-visible');repoTrigger?.focus({preventScroll:true});wakeScenes()});
-    
+
     repoPreviewContent.addEventListener('click',event=>{
       const link=event.target.closest?.('a[href]');if(!link)return;
       const target=link.getAttribute('data-repo-target');
@@ -533,7 +577,7 @@
       const node=[...repoPreviewContent.querySelectorAll('[id]')].find(x=>x.id===id);
       if(node){event.preventDefault();node.scrollIntoView({block:'nearest'})}
     });
-    
+
     function syncVisibility(){
       html.classList.toggle('document-hidden',document.hidden);
       if(document.hidden){cancelAnimationFrame(sceneRaf);sceneRaf=0;previous=0;stopReadmeCosmos();}
