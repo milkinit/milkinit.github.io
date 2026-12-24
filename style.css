@@ -303,7 +303,7 @@ body.repo-scroll-locked{
 
 .repo-code-block pre{
   margin:0;
-  padding-top:42px;
+  padding:13px;
 }
 
 .repo-copy-btn{
