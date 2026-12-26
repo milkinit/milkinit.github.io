@@ -47,7 +47,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
   margin:0 auto;
   padding-inline:clamp(20px,3.2vw,38px);
   padding-bottom:clamp(20px,3vw,44px);
-  background:rgba(0,0,0,.80);
+  background:rgba(0,0,0,.65);
   color:#f4f4f4;
   box-shadow:inset 1px 0 0 rgba(255,255,255,.92),inset -1px 0 0 rgba(255,255,255,.92);
   transition:opacity .36s cubic-bezier(.22,.61,.36,1);
@@ -182,7 +182,7 @@ details.corner-menu>.menu-panel{
 .readme-dialogue{
   position:relative;z-index:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;
   width:min(1120px,100%);height:min(790px,calc(100dvh - 58px));padding:clamp(16px,2.1vw,26px);
-  border:1px solid rgba(244,244,244,.86);background:rgba(0,0,0,.80);box-shadow:0 15px 45px rgba(0,0,0,.62);
+  border:1px solid rgba(244,244,244,.86);background:rgba(0,0,0,.65);box-shadow:0 15px 45px rgba(0,0,0,.62);
 }
 .repo-header{display:flex;justify-content:space-between;align-items:start;gap:16px;flex:none;padding:0 40px 17px 0}
 .repo-eyebrow{font:500 10px/1.6 'IBM Plex Mono',var(--mono);letter-spacing:.12em;color:var(--void-dim);margin:0 0 6px}
@@ -303,7 +303,7 @@ body.repo-scroll-locked{
 
 .repo-code-block pre{
   margin:0;
-  padding:13px;
+  padding-top:42px;
 }
 
 .repo-copy-btn{
